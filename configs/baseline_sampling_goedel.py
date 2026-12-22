@@ -1,3 +1,5 @@
+"""Goedel-Prover-SFT 模型的采样、验证器和并行搜索配置。"""
+
 from prover.utils import AttrDict
 from prover.algorithms import Sampling
 

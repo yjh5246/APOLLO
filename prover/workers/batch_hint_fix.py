@@ -1,5 +1,7 @@
 '''
-    This code is partially adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+使用 Lean 服务端验证器对已有证明执行批量提示修复，并记录修复结果。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import sys
@@ -17,6 +19,8 @@ from prover.utils import AttrDict, get_datetime
 
 
 class AnalyzeProcess(mp.Process):
+    """从数据加载器取出证明，修复后验证并保存成功/失败记录。"""
+
     def __init__(self, idx, log_dir, scheduler, data_loader, cfg):
         self.idx = idx
         self.log_dir = Path(log_dir)
@@ -26,6 +30,7 @@ class AnalyzeProcess(mp.Process):
 
         self._current_prob_idx = None
     def fix_with_hint(self, code: str) -> str:
+        """通过服务端验证器驱动语法修复、sorry 化和提示修复步骤。"""
         from utils.syntax_repair import SyntaxCorrector
         from utils.sorrify import Sorrifier, ProofTree, LeanServerSorrifier
         from utils.hint_repair import ProofRepairer, LeanServerProofRepairer

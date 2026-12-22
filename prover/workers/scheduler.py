@@ -1,5 +1,7 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+提供进程间批量任务队列、请求状态跟踪和多个专用调度器的统一接口。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import time
@@ -14,6 +16,8 @@ from prover.utils import AttrDict
 
 
 class TaskQueue(object):
+    """基于共享列表的批处理任务队列，并定期记录队列吞吐情况。"""
+
     def __init__(self, batch_size=512, name='test'):
         self.name = name
         self.batch_size = batch_size
@@ -65,6 +69,8 @@ class TaskQueue(object):
 
 
 class ProcessScheduler(object):
+    """为工作进程提供请求提交、结果查询和队列生命周期管理。"""
+
     def __init__(self, batch_size=512, name='test'):
         self.name = name
         self.manager = mp.Manager()
@@ -111,6 +117,8 @@ class ProcessScheduler(object):
 
 
 class Scheduler(object):
+    """组合多个子调度器并将其公开方法映射为带名称的接口。"""
+
     def __init__(self, scheduler_dict):
         self._scheduler_dict = scheduler_dict
         for name, scheduler in scheduler_dict.items():

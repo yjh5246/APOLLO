@@ -1,3 +1,9 @@
+"""Apollo 的端到端 Lean 定理修复流程入口。
+
+协调语法修正、证明拆分、LLM 搜索、提示修复与递归子引理求解，
+并将各阶段结果组装为最终 Lean 文件。
+"""
+
 import os
 import sys
 import glob
@@ -23,6 +29,8 @@ from prover.launch_hint_fixer import launch_parallel_hint_search, launch_regular
 
 
 class ApolloRepair:
+    """管理单个 Lean 定理从预处理到结果组装的完整修复过程。"""
+
     def __init__(self,
                  code: str,
                  lemma_name: str,
@@ -49,6 +57,7 @@ class ApolloRepair:
         self.default_header = f'import Mathlib\nimport Aesop\n\nopen BigOperators Real Nat Topology Rat\n\n{self.options}'
     
     def preprocess_code(self, code):
+        """在主定理前添加打印类型信息所需的 Lean 选项。"""
         code = code.splitlines()
         for i, line in enumerate(code):
             if line.strip().startswith('theorem') or line.strip().startswith('lemma'):
@@ -60,6 +69,7 @@ class ApolloRepair:
         return code
 
     def run(self) -> str:
+        """执行修复流程并返回最终组装的 Lean 文件路径。"""
         # prepend additional options for explicit type ontations for variables
         code = self.preprocess_code(self.code)
 
@@ -93,6 +103,7 @@ class ApolloRepair:
                  attempt: int,
                  log_dir: str,
                  is_root: bool = False):
+        """修复当前定理、提取其子引理，并递归处理尚未完成的子目标。"""
         if attempt > self.rec_depth:
             print(f"[{self.lemma_name}] Max attempts ({self.rec_depth}) exceeded. Stopping recursion.")
             return
@@ -152,6 +163,7 @@ class ApolloRepair:
         self.generate_main_theorem_files(log_dir, attempt)
 
     def generate_main_theorem_files(self, log_dir: str, attempt: int):
+        """汇总采样与提示修复结果，推进或完成当前层级的定理修复。"""
         for entry in os.listdir(log_dir):
             fullpath = os.path.join(log_dir, entry)
 
@@ -208,6 +220,7 @@ class ApolloRepair:
     # Helper methods
     # ----------------------------------------------------------------------
     def extract_header(self, code):
+        """从 Lean 代码中提取导入、选项和命名空间声明。"""
         header = []
         for line in code.splitlines():
             if any(k in line for k in ("import", "set_option", "open")):
@@ -215,6 +228,7 @@ class ApolloRepair:
         return '\n'.join(header)
     
     def extract_proof_from_deepseek_pkl(self, filepath, log_dir):
+        """读取采样结果文件，并在结果不完整时从原始字段重建代码。"""
         with open(filepath, "rb") as f:
             data = pickle.load(f)
         try:

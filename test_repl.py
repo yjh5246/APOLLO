@@ -1,3 +1,5 @@
+"""向 Lean REPL 发送一个示例定理并打印验证结果，用于检查 REPL 是否可用。"""
+
 from prover.lean.verifier import verify_lean4_file
 
 code = '''import Mathlib

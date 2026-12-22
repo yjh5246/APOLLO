@@ -1,3 +1,5 @@
+"""提供模型提示模板、输出清理、配置加载和异步阶段任务等公共工具。"""
+
 import os
 import re
 import json
@@ -176,6 +178,7 @@ def get_datetime(readable=False):
     return datetime.now(pytz.timezone('Asia/Shanghai')).strftime("%Y%m%d_%H%M%S")
 
 def load_config(fname):
+    """动态加载 Python 配置文件并以 AttrDict 返回其公开变量。"""
     name = Path(fname).stem
     mod = SourceFileLoader(name, fname).load_module()
 
@@ -188,6 +191,7 @@ def load_config(fname):
     return config
 
 def load_jsonl_objects(input_path):
+    """逐行读取 JSONL 文件并返回解析后的对象列表。"""
     objects = []
     with open(input_path, 'r', encoding='utf-8') as fr:
         for line in fr:
@@ -196,6 +200,8 @@ def load_jsonl_objects(input_path):
 
 
 class ConcurrentJob(object):
+    """按顺序推进多个异步阶段，并缓存阶段间传递的数据。"""
+
     def __init__(self, stage_list):
         assert len(stage_list) > 1
         self.stage_list = stage_list

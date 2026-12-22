@@ -1,3 +1,5 @@
+"""将 Lean theorem/lemma 文本拆分并转换为模型训练和推理使用的 JSON 记录。"""
+
 import json
 import pickle
 import glob
@@ -35,6 +37,7 @@ def remove_comment(text):
         return text
 
 def extract_proofs(txt, clean_comment_text=False):
+    """提取文件头和各 theorem/lemma 的声明、证明及数据集元信息。"""
     blocks = re.split(r'(?=^(?:lemma|theorem)\b)', txt, flags = re.MULTILINE)
     
     header = blocks[0]
@@ -70,6 +73,7 @@ def extract_proofs(txt, clean_comment_text=False):
         
 
 def get_deepseek_format_proofs(lemmas):
+    """将多个 Lean 引理转换为 DeepSeek-Prover 风格的记录列表。"""
     save_arr = []
     for lemma in lemmas:
         t = extract_proofs(lemma, clean_comment_text=True)

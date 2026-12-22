@@ -1,5 +1,7 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+协调单个搜索工作进程中的问题分配、证明采样、Lean 验证和结果记录。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import time
@@ -16,6 +18,8 @@ from prover.utils import AttrDict, get_datetime
 
 
 class SearchProcess(mp.Process):
+    """对分配的问题生成候选证明、提交验证并保存运行结果。"""
+
     def __init__(self, idx, log_dir, tokenizer_path, scheduler, data_loader, cfg):
         self.idx = idx
         self.log_dir = Path(log_dir)

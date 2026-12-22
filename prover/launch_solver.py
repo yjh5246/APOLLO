@@ -1,3 +1,5 @@
+"""启动 LLM 采样与 Lean 校验进程，供 Apollo 修复流程调用。"""
+
 import os
 import copy
 import time
@@ -12,7 +14,7 @@ from prover.utils import get_datetime, load_config, AttrDict
 
 
 def launch_llm(data_path, config, log_dir, node_rank=0, world_size=1):
-
+    """按配置加载待证明数据并运行生成、搜索和验证工作进程。"""
     cfg = load_config(config)
     os.makedirs(log_dir, exist_ok=True)
 

@@ -1,11 +1,14 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+将 Lean REPL 返回的语法树转换为声明、证明、属性和 tactic 的源码位置数据。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 
 import re
 line_break_regex = re.compile(r'(?<=\n)')
 
 def process_lean_file(file_contents, byte_idx_1, byte_idx_2):
+    """将 Lean 源码中的 UTF-8 字节区间转换为文本、行列和字符偏移。"""
     def get_line(lines, line_number):
         if 1 <= line_number <= len(lines):
             return lines[line_number - 1]
@@ -967,6 +970,7 @@ def inductive(file_content, declaration,tactics):
     return declaration_info
 
 def lean4_parser(file_content, data):
+    """遍历 REPL AST，提取 Lean 声明及证明相关的源码结构信息。"""
     tactics = data.get("tactics")
     premises = data.get("premises")
     command_asts = data.get("commandASTs")

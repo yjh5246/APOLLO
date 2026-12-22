@@ -1,3 +1,5 @@
+"""沿修复日志目录递归展开 sorry 占位符并组装最终 Lean 证明。"""
+
 import os
 import re
 import pickle
@@ -6,6 +8,8 @@ import textwrap
 from pathlib import Path
 
 class LeanProofAssembler:
+    """从根定理文件和对应子目录中递归拼装完整证明文本。"""
+
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir
 

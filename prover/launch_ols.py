@@ -1,3 +1,8 @@
+"""Apollo OLS（在线搜索）证明生成的命令行入口。
+
+按配置启动数据加载器、Lean 验证器、模型生成器和搜索进程。
+"""
+
 import os
 import copy
 import time
@@ -12,6 +17,7 @@ from prover.utils import get_datetime, load_config, AttrDict
 
 
 if __name__ == "__main__":
+    # 命令行参数与配置共同决定数据分片、模型和并行进程数量。
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str)
     parser.add_argument("--log_dir", type=str, default=f'logs/{get_datetime()}')

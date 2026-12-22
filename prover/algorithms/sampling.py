@@ -1,11 +1,15 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+通过调度器重复提交生成请求，并逐个返回候选证明及采样元信息。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 
 from .base import SamplingAlgorithmBase
 
 
 class Sampling(SamplingAlgorithmBase):
+    """执行配置指定次数的独立 Lean 证明采样。"""
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.sample_num = self.cfg.get('sample_num', 32)

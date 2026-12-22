@@ -1,5 +1,7 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+封装 Lean 证明文本、异步验证结果和 tactic 级证明状态摘要。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 
 import re
@@ -11,6 +13,8 @@ from prover.utils import AttrDict, LEAN4_DEFAULT_HEADER
 
 
 class Proof(object):
+    """表示一份 Lean 证明及其验证状态，并按 tactic 边界切分证明文本。"""
+
     def __init__(self, full_code, _args, _result_backup=None, **kwargs):
         self._kwargs_backup = kwargs
         for key, val in kwargs.items():
@@ -148,6 +152,8 @@ class Proof(object):
 
 
 class ProofSummarizer(object):
+    """根据问题头、定理声明和证明片段构造 Proof 分析对象。"""
+
     def __init__(self, data, scheduler=None):
         """
         Inputs:

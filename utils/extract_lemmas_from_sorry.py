@@ -1,9 +1,13 @@
+"""从 Lean 验证结果中的未完成目标构造可独立求解的子引理。"""
+
 import re
 
 from prover.lean.verifier import verify_lean4_file
 from tqdm import tqdm
 
 class LemmaExtractor:
+    """解析 sorry 对应的 proof state，并生成带上下文的 Lean lemma。"""
+
     def __init__(self, code: str, verifier, name=None):
         self.code = code
         self.verifier = verifier
@@ -19,6 +23,7 @@ class LemmaExtractor:
         
     
     def get_lemmas(self):
+        """提取所有未完成目标并返回通过基本语法检查的子引理。"""
         sorry_states = self.verifier(self.code)['sorries']
                 
         lemmas = []

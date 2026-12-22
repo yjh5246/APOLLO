@@ -1,5 +1,7 @@
 '''
-    This code is partly adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+从 JSONL 数据集或内存对象中加载待证明问题，并按运行状态和分布式节点分配任务。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import copy
@@ -11,6 +13,8 @@ from prover.utils import load_jsonl_objects
 
 
 class DataLoader(object):
+    """读取 JSONL 数据并跳过已完成任务的多进程数据加载器。"""
+
     def __init__(self, data_path, data_split, data_repeat, node_rank, world_size, log_dir):
         self.manager = mp.Manager()
         self.queue = self.manager.Queue()
@@ -51,6 +55,8 @@ class DataLoader(object):
         return None, None, None
 
 class JsonlDataLoader(object):
+    """将已有 JSONL 对象按数据集划分及节点编号分配到共享队列。"""
+
     def __init__(self, data_jsonl, data_split, data_repeat, node_rank, world_size, log_dir):
         self.manager = mp.Manager()
         self.queue = self.manager.Queue()

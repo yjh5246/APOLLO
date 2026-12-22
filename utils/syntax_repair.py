@@ -1,10 +1,10 @@
+"""使用正则规则修正常见的 Lean 证明输出格式和缩进问题。"""
+
 import re
 
 
 class SyntaxCorrector:
-    """
-    A baseline class to automatically correct specific text patterns.
-    """
+    """顺序应用文本规则，清理并规范化模型生成的 Lean 代码。"""
 
     def __init__(self, code: str, verifier = None, error_message: str = None):
         self.code = code
@@ -164,11 +164,7 @@ class SyntaxCorrector:
             
 
     def correct_text(self) -> str:
-        """
-        Applies the stored corrections to the provided text.
-        :param text: The original text to correct.
-        :return: The corrected text.
-        """
+        """执行所有配置好的格式修正规则并返回修正后的 Lean 代码。"""
         # o3-mini specific corrections
         self.specific_corrections()
         

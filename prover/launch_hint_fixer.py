@@ -1,3 +1,5 @@
+"""启动基于 Lean 提示信息的并行证明修复流程。"""
+
 import os
 import sys
 import copy
@@ -18,6 +20,7 @@ import torch.multiprocessing as mp
 
 
 def launch_parallel_hint_search(data_jsonl, config, log_dir, node_rank=0, world_size=1):
+    """启动验证器与分析进程，批量修复输入 JSONL 中的证明。"""
     cfg = load_config(config)
     os.makedirs(log_dir, exist_ok=True)
 
@@ -71,6 +74,7 @@ def launch_parallel_hint_search(data_jsonl, config, log_dir, node_rank=0, world_
     verifier_scheduler.close()
 
 def fix_with_hint(code: str, verbose: bool) -> str:
+        """依次执行语法校正、sorry 化拆分和基于提示的证明修复。"""
         from utils.syntax_repair import SyntaxCorrector
         from utils.sorrify import Sorrifier, ProofTree, LeanServerSorrifier
         from utils.hint_repair import ProofRepairer, LeanServerProofRepairer
@@ -94,6 +98,7 @@ def fix_with_hint(code: str, verbose: bool) -> str:
         return final_code
 
 def _post_process(data: dict, proof_code: str):
+        """将证明片段与问题头尾信息组合为修复任务记录。"""
         header = data.get('header', str())
         tailer = data.get('tailer', str())
         formal_statement = data['formal_statement']
@@ -106,6 +111,7 @@ def _post_process(data: dict, proof_code: str):
         )
 
 def launch_regular_hint_search(data_jsonl, config, log_dir, node_rank=0, world_size=1, verbose=True, sample_size=5):
+    """抽样处理失败证明、提交 Lean 验证，并保存成功与失败结果。"""
     candidate_list, info_list, request_id_list = [], [], []
 
     cfg = load_config(config)

@@ -1,5 +1,7 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+提供 Lean REPL 的单次验证接口，以及可并行处理验证请求的进程调度器。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 
 import os
@@ -27,6 +29,7 @@ DEFAULT_LEAN_WORKSPACE = 'repl/'
 
 
 def verify_lean4_file(code, lake_path=DEFAULT_LAKE_PATH, lean_workspace=DEFAULT_LEAN_WORKSPACE, last_env=None, verbose=False, timeout=300, allTactics=False, ast=False, premises=False, tactics=False):
+    """调用 Lake REPL 验证 Lean 代码并整理错误、目标及 AST 信息。"""
     command = dict(cmd=code, allTactics=allTactics, ast=ast, tactics=tactics, premises=premises)
     if last_env is not None:
         command.update(env=last_env)
@@ -67,6 +70,8 @@ def verify_lean4_file(code, lake_path=DEFAULT_LAKE_PATH, lean_workspace=DEFAULT_
 
 
 class Lean4ServerProcess(mp.Process):
+    """从共享队列取出 Lean 验证任务并将结果写回共享状态。"""
+
     def __init__(self, idx, task_queue, request_statuses, lock, extra_args=AttrDict()):
         super().__init__()
         self.idx = idx
@@ -111,6 +116,8 @@ class Lean4ServerProcess(mp.Process):
 
 
 class Lean4ServerScheduler(ProcessScheduler):
+    """管理多个 Lean 验证进程，并提供并发请求调度和关闭逻辑。"""
+
     def __init__(self, max_concurrent_requests=64, timeout=300, memory_limit=-1, name='verifier'):
         super().__init__(batch_size=1, name=name)
         

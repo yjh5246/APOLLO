@@ -1,3 +1,5 @@
+"""利用 Lean REPL 给出的提示和通用 tactic 尝试修复 sorry 子目标。"""
+
 from collections import defaultdict
 from tqdm import tqdm
 import re
@@ -5,6 +7,8 @@ import sys
 
 
 class ProofRepairer:
+    """读取 Lean 提示建议并将可用 tactic 应用到证明占位符。"""
+
     def __init__(self, code: str, verifier, verbose=True):
         self.code = code
         self.verifier = verifier
@@ -136,6 +140,8 @@ class ProofRepairer:
 
 
 class LeanServerProofRepairer(ProofRepairer):
+    """通过共享的 Lean 验证调度器执行证明检查。"""
+
     def verify_lean_code(self, code):
         # Verifier is a Scheduler Object, so handle differently
         request_id = self.verifier.verifier_submit_request(code)

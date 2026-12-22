@@ -1,5 +1,8 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+Apollo 的通用 LLM 证明搜索命令行入口。
+负责加载配置、初始化数据集/Lean 验证器/模型进程，并管理搜索任务生命周期。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import copy
@@ -15,6 +18,7 @@ from prover.utils import get_datetime, load_config, AttrDict
 
 
 if __name__ == "__main__":
+    # 命令行参数与配置共同决定数据分片、模型和并行进程数量。
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=str)
     parser.add_argument("--log_dir", type=str, default=f'logs/{get_datetime()}')

@@ -1,3 +1,5 @@
+"""将 Lean 证明解析为缩进树，并把不合法证明片段替换为 sorry。"""
+
 from collections import defaultdict
 from tqdm import tqdm
 import re
@@ -6,6 +8,8 @@ import sys
 
 #%%
 class ProofTree:
+    """以层级节点表示 Lean 代码，支持分支解析、缩进和文本重建。"""
+
     def __init__(self, code: str):
         self.code = code
         self.tree = None
@@ -329,9 +333,7 @@ class ProofTree:
                 self.normalize_indentation(node["children"], current_level + 1, step)
 #%%
 class Sorrifier:
-    """
-    A class that sorrifies Lean code with REPL
-    """
+    """结合 Lean 验证错误定位问题片段，并将其改写为可继续处理的证明树。"""
     def __init__(self, tree: ProofTree, verifier, verbose=False, pbar = True, 
                  clean_empty_lines=False, clean_comments=False):
         self.proof_tree = tree
@@ -353,6 +355,7 @@ class Sorrifier:
     # Public entry
     # ----------------------------------------------------------------------
     def verify_and_fix_tree(self):
+        """执行证明树修复；遇到解析异常时退回到完整 sorry 证明体。"""
         try:
             return self.sorrify_code()
         except Exception as e:
@@ -764,6 +767,8 @@ class Sorrifier:
         return self.verifier(code)
     
 class LeanServerSorrifier(Sorrifier):
+    """使用共享 Lean 验证调度器执行 ProofTree 的验证与修复。"""
+
     def verify_lean_code(self, code):
         request_id = self.verifier.verifier_submit_request(code)
         result_list = self.verifier.verifier_get_all_request_outputs([request_id])

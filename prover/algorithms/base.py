@@ -1,5 +1,7 @@
 '''
-    This code is adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+LLM 采样算法的共享基类，负责初始化模型请求参数、few-shot 数据和采样元信息。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 
 import os
@@ -12,6 +14,8 @@ from prover.utils import get_datetime, load_jsonl_objects, MODEL_FORMAT
 
 
 class SamplingAlgorithmBase(object):
+    """封装采样器共享的配置、分词统计和 few-shot 预处理行为。"""
+
     def __init__(self, scheduler, tokenizer_path, process_print, cfg, **kwargs):
         os.environ['TOKENIZERS_PARALLELISM'] = 'false'
         self.scheduler = scheduler

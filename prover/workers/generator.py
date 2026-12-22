@@ -1,5 +1,7 @@
 '''
-    This code is partly adopted from https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
+运行 vLLM 生成进程，将任务格式化为模型提示并回传候选证明。
+
+部分实现参考 https://github.com/deepseek-ai/DeepSeek-Prover-V1.5
 '''
 import os
 import time
@@ -15,6 +17,8 @@ from prover.utils import AttrDict, MODEL_FORMAT
 
 
 class GeneratorProcess(mp.Process):
+    """在指定 GPU 上加载语言模型并处理共享队列中的生成请求。"""
+
     def __init__(self, local_rank, node_rank, model_path, task_queue, request_statuses, lock, args, max_model_len = None):
         super().__init__()
         self.local_rank = local_rank
