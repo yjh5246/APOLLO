@@ -20,6 +20,6 @@ theorem test
   sorry
 '''
 
-result = verify_lean4_file(code, timeout=30)
+result = verify_lean4_file(code, timeout=90)
 
 print(result)
