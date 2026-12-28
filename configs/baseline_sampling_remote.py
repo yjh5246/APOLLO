@@ -6,7 +6,7 @@ from prover.utils import AttrDict
 from prover.algorithms import Sampling
 
 # Lean verifier
-lean_max_concurrent_requests = 8
+lean_max_concurrent_requests = 2
 lean_memory_limit = 10
 lean_timeout = 120
 

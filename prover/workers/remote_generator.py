@@ -39,6 +39,7 @@ class RemoteGeneratorProcess(mp.Process):
         self.timeout = timeout
         self.max_retries = max_retries
         self.system_prompt = system_prompt
+        self._connection_logged = False
         self.prompt_func = MODEL_FORMAT[args.mode]['prompt']
         self.output_func = MODEL_FORMAT[args.mode]['output']
 
@@ -98,7 +99,15 @@ class RemoteGeneratorProcess(mp.Process):
             try:
                 with urlopen(request, timeout=self.timeout) as response:
                     result = json.loads(response.read().decode('utf-8'))
-                return result['choices'][0]['message']['content']
+                content = result['choices'][0]['message']['content']
+                if not self._connection_logged:
+                    print(
+                        f"Remote LLM request succeeded: worker={self.worker_id}, "
+                        f"endpoint={self.api_base}, model={self.model_path}",
+                        flush=True,
+                    )
+                    self._connection_logged = True
+                return content
             except HTTPError as error:
                 retryable = error.code == 429 or error.code >= 500
                 if not retryable or attempt >= self.max_retries:

@@ -39,6 +39,11 @@ def launch_llm(data_path, config, log_dir, node_rank=0, world_size=1):
         generator_process_count = int(cfg.get('remote_workers', 1))
         if generator_process_count < 1:
             raise ValueError('remote_workers must be at least 1')
+        print(
+            f"LLM backend=remote configured: endpoint={cfg.remote_api_base}, "
+            f"model={cfg.model_path}, workers={generator_process_count}",
+            flush=True,
+        )
     else:
         raise ValueError(f"Unsupported generator_backend: {generator_backend}")
     
