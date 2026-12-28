@@ -8,7 +8,6 @@ import os
 import tiktoken
 
 import numpy as np
-from transformers import AutoTokenizer
 
 from prover.utils import get_datetime, load_jsonl_objects, MODEL_FORMAT
 

@@ -6,8 +6,7 @@
 import os
 import copy
 
-import torch
-import torch.multiprocessing as mp
+import multiprocessing as mp
 
 from prover.utils import load_jsonl_objects
 

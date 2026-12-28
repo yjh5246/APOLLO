@@ -6,9 +6,7 @@ import time
 import warnings
 import argparse
 
-import torch
-
-from prover.workers import DataLoader, Scheduler, ProcessScheduler, GeneratorProcess, SearchProcess
+from prover.workers import DataLoader, Scheduler, ProcessScheduler, SearchProcess
 from prover.lean.verifier import Lean4ServerScheduler
 from prover.utils import get_datetime, load_config, AttrDict
 
@@ -20,8 +18,29 @@ def launch_llm(data_path, config, log_dir, node_rank=0, world_size=1):
 
     max_model_len = cfg.get('max_model_len', None)
 
-    ngpus = torch.cuda.device_count()
-    assert ngpus >= 1
+    generator_backend = cfg.get('generator_backend', 'local')
+    if generator_backend == 'local':
+        import torch
+        from prover.workers import GeneratorProcess
+
+        ngpus = torch.cuda.device_count()
+        assert ngpus >= 1
+        generator_process_class = GeneratorProcess
+        generator_process_count = ngpus
+    elif generator_backend == 'remote':
+        from prover.workers.remote_generator import RemoteGeneratorProcess
+
+        api_key_env = cfg.get('remote_api_key_env', 'APOLLO_LLM_API_KEY')
+        if not os.environ.get(api_key_env):
+            raise RuntimeError(
+                f"Remote LLM API key is missing; set the {api_key_env} environment variable."
+            )
+        generator_process_class = RemoteGeneratorProcess
+        generator_process_count = int(cfg.get('remote_workers', 1))
+        if generator_process_count < 1:
+            raise ValueError('remote_workers must be at least 1')
+    else:
+        raise ValueError(f"Unsupported generator_backend: {generator_backend}")
     
     # create data loader
     data_loader = DataLoader(
@@ -43,19 +62,37 @@ def launch_llm(data_path, config, log_dir, node_rank=0, world_size=1):
 
     # load LLM models on gpus
     generator_scheduler = ProcessScheduler(batch_size=cfg.batch_size, name='generator')
-    llm_processes = [
-        GeneratorProcess(
-            local_rank=local_rank,
-            node_rank=node_rank,
-            model_path=cfg.model_path,
-            task_queue=generator_scheduler.task_queue,
-            request_statuses=generator_scheduler.request_statuses,
-            lock=generator_scheduler.lock,
-            args=cfg.model_args,
-            max_model_len=max_model_len,
-        )
-        for local_rank in range(ngpus)
-    ]
+    if generator_backend == 'local':
+        llm_processes = [
+            generator_process_class(
+                local_rank=local_rank,
+                node_rank=node_rank,
+                model_path=cfg.model_path,
+                task_queue=generator_scheduler.task_queue,
+                request_statuses=generator_scheduler.request_statuses,
+                lock=generator_scheduler.lock,
+                args=cfg.model_args,
+                max_model_len=max_model_len,
+            )
+            for local_rank in range(generator_process_count)
+        ]
+    else:
+        llm_processes = [
+            generator_process_class(
+                worker_id=worker_id,
+                model_path=cfg.model_path,
+                task_queue=generator_scheduler.task_queue,
+                request_statuses=generator_scheduler.request_statuses,
+                lock=generator_scheduler.lock,
+                args=cfg.model_args,
+                api_base=cfg.remote_api_base,
+                api_key_env=cfg.get('remote_api_key_env', 'APOLLO_LLM_API_KEY'),
+                timeout=cfg.get('remote_request_timeout', 180),
+                max_retries=cfg.get('remote_max_retries', 3),
+                system_prompt=cfg.get('remote_system_prompt', ''),
+            )
+            for worker_id in range(generator_process_count)
+        ]
 
     # create a unified scheduler interface
     scheduler = Scheduler(dict(
